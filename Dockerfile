@@ -16,7 +16,7 @@ COPY .github ./.github
 RUN yarn build
 
 # Only the node binary: no shell, package manager or OS packages. Debian (glibc) to match the builder.
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9 AS runner
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS runner
 
 WORKDIR /app
 
