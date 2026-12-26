@@ -20,12 +20,13 @@ const LANGUAGES: Record<string, Language> = {
   groovy:          { id: 'groovy',          label: 'Groovy',             grammar: 'groovy' },
   xml:             { id: 'xml',             label: 'XML',                grammar: 'xml' },
   shellscript:     { id: 'shellscript',     label: 'Shell Script',       grammar: 'shellscript' },
+  go:              { id: 'go',              label: 'Go',                 grammar: 'go' },
   ignore:          { id: 'ignore',          label: 'Ignore' },
   plaintext:       { id: 'plaintext',       label: 'Plain Text' },
 }
 
 const BY_NAME: Record<string, string> = {
-  'dockerfile': 'dockerfile', 'jenkinsfile': 'groovy',
+  'dockerfile': 'dockerfile', 'jenkinsfile': 'groovy', 'go.mod': 'go',
   '.gitignore': 'ignore', '.dockerignore': 'ignore',
   'tsconfig.json': 'jsonc', 'jsconfig.json': 'jsonc', '.yarnrc.yml': 'yaml',
 }
@@ -34,7 +35,7 @@ const BY_EXT: Record<string, string> = {
   ts: 'typescript', mts: 'typescript', cts: 'typescript', tsx: 'typescriptreact',
   js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascriptreact',
   json: 'json', jsonc: 'jsonc', md: 'markdown', css: 'css',
-  yml: 'yaml', yaml: 'yaml', svg: 'xml', xml: 'xml', sh: 'shellscript', txt: 'plaintext',
+  yml: 'yaml', yaml: 'yaml', svg: 'xml', xml: 'xml', sh: 'shellscript', go: 'go', txt: 'plaintext',
 }
 
 export const GRAMMARS = [...new Set(Object.values(LANGUAGES).flatMap(l => l.grammar ? [l.grammar] : []))]

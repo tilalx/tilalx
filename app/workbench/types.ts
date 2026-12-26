@@ -32,6 +32,8 @@ export interface WorkbenchData {
   files: Record<string, string>
   git: Record<string, GitStatus>
   branch: string
+  /** False until the feeds below have been fetched. */
+  loaded: boolean
   repos: Repo[]
   stack: StackItem[]
   quotes: Quote[]
@@ -51,3 +53,6 @@ export type EditorInput =
 
 export interface Tab { id: string; input: EditorInput; preview: boolean }
 export interface Group { id: number; tabs: Tab[]; active: string | null; mru: string[] }
+
+export interface SearchMatch { line: number; text: string; start: number; end: number }
+export interface SearchResult { path: string; matches: SearchMatch[] }

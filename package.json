@@ -19,7 +19,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "api": "mkdir -p out && PORT=3001 go run ./cmd/server",
+    "start": "go run ./cmd/server",
     "test": "node --experimental-strip-types --no-warnings app/workbench/terminal/shell.check.ts"
   },
   "browserslist": {

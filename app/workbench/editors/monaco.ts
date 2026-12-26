@@ -20,6 +20,7 @@ const GRAMMAR_LOADERS: Record<string, () => Promise<{ default: LanguageRegistrat
   groovy:      () => import('shiki/langs/groovy.mjs'),
   xml:         () => import('shiki/langs/xml.mjs'),
   shellscript: () => import('shiki/langs/shellscript.mjs'),
+  go:          () => import('shiki/langs/go.mjs'),
 }
 
 let loading: Promise<Monaco> | null = null

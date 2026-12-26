@@ -49,19 +49,19 @@ export default function Welcome() {
           </section>
           <section className="welcome-section">
             <h2>Recent</h2>
-            {repos.length === 0
+            {wb.data.loaded && (repos.length === 0
               ? <p>No recent repositories, <a href="https://github.com/tilalx" target="_blank" rel="noopener noreferrer">browse GitHub</a> to start.</p>
               : (
                 <ul className="recent">
                   {repos.map(r => (
                     <li key={r.name}>
                       <a className="button-link" href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a>
-                      <span className="path" title={r.description ?? ''} suppressHydrationWarning>~/github/{r.name} · {timeAgo(r.pushed_at)}</span>
+                      <span className="path" title={r.description ?? ''}>~/github/{r.name} · {timeAgo(r.pushed_at)}</span>
                     </li>
                   ))}
                   <li><a className="button-link more" href="https://github.com/tilalx?tab=repositories" target="_blank" rel="noopener noreferrer">More...</a></li>
                 </ul>
-              )}
+              ))}
           </section>
         </div>
         <div className="welcome-right">

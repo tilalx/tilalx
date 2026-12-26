@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useWorkbench } from '../context'
 import { Codicon } from '../icons'
 import { MEME_SUBREDDITS } from '../paths'
-import type { Meme, Quote } from '../types'
+import { toMemes, toQuotes } from '../feeds'
+import type { Meme } from '../types'
 
 
 function FeedToolbar({ title, busy, onRefresh, children }: { title: string; busy: boolean; onRefresh(): void; children?: React.ReactNode }) {
@@ -38,8 +39,6 @@ function logTime(ms: number): string {
   const d = new Date(ms), p = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
-
-const mapQuotes = (j: unknown) => j as Quote[]
 
 const MAX_MEMES = 1000
 
@@ -136,7 +135,7 @@ export function MemesEditor() {
       if (reset) batch.current = 0
       const sub = MEME_SUBREDDITS[batch.current++ % MEME_SUBREDDITS.length]
       const res = await fetch(`/api/feeds/memes?sub=${sub}`, { cache: 'no-store' })
-      const next: Meme[] = res.ok ? await res.json() : []
+      const next: Meme[] = res.ok ? toMemes(await res.json()) : []
       if (reset) seen.current.clear()
       const fresh = next.filter(m => !seen.current.has(m.url))
       fresh.forEach(m => seen.current.add(m.url))
@@ -186,7 +185,7 @@ export function MemesEditor() {
 
 export function QuotesEditor() {
   const { data } = useWorkbench()
-  const { items, busy, refresh, fetchedAt } = useFeed(data.quotes, '/api/feeds/quotes', mapQuotes)
+  const { items, busy, refresh, fetchedAt } = useFeed(data.quotes, '/api/feeds/quotes', toQuotes)
   useEffect(() => { if (!items.length) refresh() }, [items.length, refresh])
   return (
     <div className="feed-editor">

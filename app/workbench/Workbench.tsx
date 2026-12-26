@@ -1,13 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
 import { WorkbenchContext, editorRequestsHandled, useIsMac } from './context'
 import { Codicon } from './icons'
 import type { Cursor, PanelId, QuickMode, ViewId, Workbench as WorkbenchApi } from './context'
 import { COMMANDS, findCommand } from './commands'
 import { matchesKey } from './keybinding'
-import { THEMES, themeCssVars } from './theme'
+import { THEMES } from './theme'
 import type { ThemeId } from './theme'
 import { SETTINGS_COOKIE } from './settings'
 import type { Settings } from './settings'
@@ -47,6 +46,15 @@ export default function Workbench({ data, initialSettings }: { data: WorkbenchDa
   const [editors, setEditorsState] = useState(() => startupEditors(initialSettings['workbench.startupEditor']))
   const [files, setFiles]     = useState<Record<string, string>>(data.files)
   const [saved, setSaved]     = useState<Record<string, string>>(data.files)
+  const seeded = useRef(data.files)
+  useEffect(() => {
+    const old = seeded.current
+    seeded.current = data.files
+    // The feeds arrived: update the ReadMe, unless it was edited meanwhile.
+    const merge = (f: Record<string, string>) => ({ ...f, ...Object.fromEntries(Object.entries(data.files).filter(([p]) => f[p] === old[p])) })
+    setFiles(merge)
+    setSaved(merge)
+  }, [data.files])
   const [sidebar, setSidebar] = useState<{ visible: boolean; view: ViewId; width: number }>({ visible: true, view: 'explorer', width: SIDEBAR_DEFAULT })
   const [panel, setPanel]     = useState<{ visible: boolean; view: PanelId; height: number; maximized: boolean }>({ visible: false, view: 'terminal', height: PANEL_DEFAULT, maximized: false })
   const [quick, setQuick]     = useState<{ mode: QuickMode; value: string } | null>(null)
@@ -72,10 +80,7 @@ export default function Workbench({ data, initialSettings }: { data: WorkbenchDa
   }, [])
 
   useEffect(() => {
-    const root = document.documentElement
-    for (const [k, v] of Object.entries(themeCssVars(theme))) root.style.setProperty(k, v)
-    root.style.colorScheme = theme.type
-    root.dataset.theme = theme.type
+    document.documentElement.dataset.theme = theme.type
   }, [theme])
 
   const setEditors = useCallback((fn: (s: EditorsState) => EditorsState) => setEditorsState(fn), [])
@@ -294,7 +299,6 @@ export default function Workbench({ data, initialSettings }: { data: WorkbenchDa
     ] })
   }
 
-  const style = useMemo(() => themeCssVars(theme) as CSSProperties, [theme])
   const sidebarVisible = sidebar.visible && !zen
   const panelVisible   = panel.visible && !zen
   const [panelOpened, setPanelOpened] = useState(false)
@@ -302,7 +306,7 @@ export default function Workbench({ data, initialSettings }: { data: WorkbenchDa
 
   return (
     <WorkbenchContext.Provider value={wb}>
-      <div className={`monaco-workbench ${theme.type === 'dark' ? 'vs-dark' : 'vs'}${zen ? ' zen' : ''}${hydrated ? ' hydrated' : ''}`} style={style}>
+      <div className={`monaco-workbench ${theme.type === 'dark' ? 'vs-dark' : 'vs'}${zen ? ' zen' : ''}${hydrated ? ' hydrated' : ''}`}>
         {!zen && (
           <TitleBar
             canGoBack={history.current.index > 0}
